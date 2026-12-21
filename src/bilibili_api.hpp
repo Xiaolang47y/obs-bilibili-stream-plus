@@ -18,6 +18,8 @@ struct Config {
 	// Hash of the stream OBS was last confirmed to be set up for, after the
 	// "already set up" reminder was shown once. Never the stream key itself.
 	std::string ready_notice;
+	// Shortcut that stops the live room, in Qt PortableText form (default F8).
+	std::string stop_hotkey = "F8";
 	bool login_status = false;
 	bool streaming = false;
 	int part_id = 2;

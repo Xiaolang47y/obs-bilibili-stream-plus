@@ -13,6 +13,7 @@
 #include <QCheckBox>
 #include <QDeadlineTimer>
 #include <QFormLayout>
+#include <QKeySequenceEdit>
 #include <QMessageBox>
 #include <QMimeData>
 #include <charconv>
@@ -383,6 +384,44 @@ bool DialogFactory::faceAuth(QWidget *parent, const std::string &faceUrl, const 
 	QObject::connect(cancel, &QPushButton::clicked, dialog, &QDialog::reject);
 	dialog->setMinimumWidth(380);
 	const bool accepted = dialog->exec() == QDialog::Accepted;
+	dialog->deleteLater();
+	return accepted;
+}
+
+bool DialogFactory::hotkeySettings(QWidget *parent, const QString &currentShortcut, QString &shortcut)
+{
+	QDialog *dialog = createBaseDialog(QStringLiteral("设置停止直播快捷键"), parent);
+	auto *layout = static_cast<QVBoxLayout *>(dialog->layout());
+
+	auto *tip = new QLabel(QStringLiteral("按下用于停止直播的快捷键（默认 F8）："));
+	tip->setWordWrap(true);
+	layout->addWidget(tip);
+
+	auto *edit = new QKeySequenceEdit(QKeySequence::fromString(currentShortcut, QKeySequence::PortableText));
+	layout->addWidget(edit);
+
+	auto *buttons = new QHBoxLayout();
+	auto *reset = new QPushButton(QStringLiteral("恢复默认"));
+	auto *cancel = new QPushButton(QStringLiteral("取消"));
+	auto *save = new QPushButton(QStringLiteral("保存"));
+	save->setDefault(true);
+	buttons->addWidget(reset);
+	buttons->addStretch(1);
+	buttons->addWidget(cancel);
+	buttons->addWidget(save);
+	layout->addLayout(buttons);
+
+	QObject::connect(reset, &QPushButton::clicked, edit,
+			 [edit]() { edit->setKeySequence(QKeySequence(Qt::Key_F8)); });
+	QObject::connect(save, &QPushButton::clicked, dialog, &QDialog::accept);
+	QObject::connect(cancel, &QPushButton::clicked, dialog, &QDialog::reject);
+
+	const bool accepted = dialog->exec() == QDialog::Accepted;
+	if (accepted) {
+		shortcut = edit->keySequence().toString(QKeySequence::PortableText);
+		if (shortcut.isEmpty())
+			shortcut = QStringLiteral("F8");
+	}
 	dialog->deleteLater();
 	return accepted;
 }

@@ -3,6 +3,7 @@
 #include <obs-frontend-api.h>
 #include <QMainWindow>
 #include <QDesktopServices>
+#include <QKeySequence>
 #include <QStringList>
 #include <QTimer>
 #include <QUrl>
@@ -99,6 +100,7 @@ private slots:
 	void onStreamToggle();
 	void onOpenRoom();
 	void onUpdateRoomInfo();
+	void onStopHotkeySettings();
 
 private:
 	static void onFrontendEvent(enum obs_frontend_event event, void *data);
@@ -133,6 +135,8 @@ BilibiliStreamPlugin::BilibiliStreamPlugin(QMainWindow *parent)
 	connect(m_menu, &UI::MenuManager::streamToggleClicked, this, &BilibiliStreamPlugin::onStreamToggle);
 	connect(m_menu, &UI::MenuManager::openRoomClicked, this, &BilibiliStreamPlugin::onOpenRoom);
 	connect(m_menu, &UI::MenuManager::updateRoomInfoClicked, this, &BilibiliStreamPlugin::onUpdateRoomInfo);
+	connect(m_menu, &UI::MenuManager::stopHotkeySettingsClicked, this,
+		&BilibiliStreamPlugin::onStopHotkeySettings);
 	obs_frontend_add_event_callback(onFrontendEvent, this);
 
 	const auto &cfg = m_config.config();
@@ -188,6 +192,11 @@ void BilibiliStreamPlugin::updateActions()
 	actions.scanQrcode->setEnabled(!m_busy);
 	actions.logout->setEnabled(!m_busy && !cfg.cookies.empty());
 	actions.streamToggle->setText(cfg.streaming ? QStringLiteral("关闭直播间") : QStringLiteral("开始直播"));
+	QString stopHotkey = QString::fromStdString(cfg.stop_hotkey);
+	if (stopHotkey.isEmpty())
+		stopHotkey = QStringLiteral("F8");
+	actions.streamToggle->setShortcut(
+		cfg.streaming ? QKeySequence::fromString(stopHotkey, QKeySequence::PortableText) : QKeySequence());
 	actions.streamToggle->setEnabled(!m_busy && ready);
 	actions.openRoom->setEnabled(!m_busy && ready);
 	actions.updateRoomInfo->setEnabled(!m_busy && ready);
@@ -524,6 +533,24 @@ void BilibiliStreamPlugin::offerToStopRoom()
 				       QStringLiteral("B 站直播间仍处于开播状态。要同时关闭直播间吗？"),
 				       QStringLiteral("关闭直播间"), QStringLiteral("保持开播")))
 		stopLive(true);
+}
+
+void BilibiliStreamPlugin::onStopHotkeySettings()
+{
+	if (m_busy)
+		return;
+
+	QString current = QString::fromStdString(m_config.config().stop_hotkey);
+	if (current.isEmpty())
+		current = QStringLiteral("F8");
+	QString chosen;
+	if (!UI::DialogFactory::hotkeySettings((QWidget *)obs_frontend_get_main_window(), current, chosen))
+		return;
+	if (m_config.config().stop_hotkey == chosen.toStdString())
+		return;
+	m_config.config().stop_hotkey = chosen.toStdString();
+	m_config.save();
+	updateActions();
 }
 
 void BilibiliStreamPlugin::onUpdateRoomInfo()

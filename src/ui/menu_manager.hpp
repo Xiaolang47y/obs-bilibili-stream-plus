@@ -14,6 +14,7 @@ public:
 		QAction *streamToggle = nullptr;
 		QAction *openRoom = nullptr;
 		QAction *updateRoomInfo = nullptr;
+		QAction *stopHotkeySettings = nullptr;
 	};
 
 	explicit MenuManager(QMenuBar *menuBar, QObject *parent = nullptr);
@@ -25,6 +26,7 @@ signals:
 	void streamToggleClicked();
 	void openRoomClicked();
 	void updateRoomInfoClicked();
+	void stopHotkeySettingsClicked();
 
 private:
 	void setupMenu();

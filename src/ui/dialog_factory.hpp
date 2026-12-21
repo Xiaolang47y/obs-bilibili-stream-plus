@@ -20,6 +20,8 @@ public:
 	static void streamStarted(QWidget *parent, const std::string &rtmpAddr, const std::string &rtmpCode);
 	// Returns true when the user finished the verification and wants to retry.
 	static bool faceAuth(QWidget *parent, const std::string &faceUrl, const QString &detail, bool retried);
+	// Returns true when the user saved a new shortcut into `shortcut`.
+	static bool hotkeySettings(QWidget *parent, const QString &currentShortcut, QString &shortcut);
 	static QDialog *roomSettings(QWidget *parent, const std::string &roomUrl, const std::string &currentTitle,
 				     int currentAreaId, int currentPartId, const json11::Json &partitionData,
 				     const QString &partitionError,

@@ -1,4 +1,4 @@
-﻿{
+{
     "dependencies": {
         "obs-studio": {
             "version": "31.1.1",
@@ -36,8 +36,8 @@
             "bundleId": "com.obsproject.Studio.Plugin.BilibiliStream"
         }
     },
-    "name": "bilibili-stream-for-obs",
-    "displayName": "BILIBILI Stream for OBS",
+    "name": "obs-bilibili-stream-plus",
+    "displayName": "OBS Bilibili Stream Plus",
     "version": "2.2.0",
     "author": "Zaros",
     "website": "None",
